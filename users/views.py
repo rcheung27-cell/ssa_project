@@ -3,11 +3,11 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.shortcuts import render, redirect
-from django.http import HttpResponseRedirect
 from django.urls import reverse
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-from .forms import UserRegistrationForm, EmailAuthenticationForm
+from .forms import UserRegistrationForm, TopUpForm
+from .models import Transaction
 
 RECAPTCHA_VERIFY_URL = "https://www.google.com/recaptcha/api/siteverify"
 
@@ -89,3 +89,24 @@ def logout_view(request):
     logout(request)
     messages.success(request, "Successfully logged out.")
     return redirect('users:login')
+
+@login_required
+def top_up(request):
+    if request.method == 'POST': # This is the POST request (member clicks the sumbit button on the form)
+        # Insert top up business logic here
+            form = TopUpForm(request.POST)
+            if form.is_valid():
+                amount = form.cleaned_data['amount']
+                # Update user's balance
+                profile = request.user.profile
+                profile.balance += amount
+                profile.save(update_fields=['balance'])
+                Transaction.objects.create(user=request.user, amount=amount)
+                messages.success(request, f"Successfully topped up ${amount:.2f}. New balance: ${profile.balance:.2f}.")
+                return redirect('chipin:home') # Redirect to home or any other page after successful top-up
+            else:
+                messages.error(request, "Invalid input. Please enter a valid amount.")
+
+    else: # This is the GET request (member clicks the Top Up link)
+        form = TopUpForm() # Create a blank form
+    return render(request, 'users/top_up.html', {'form': form}) # Send the blank form to the template
