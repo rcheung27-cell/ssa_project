@@ -21,7 +21,7 @@ def home(request):
     user_join_requests = GroupJoinRequest.objects.filter(user=user)  # Get join requests sent by the user
     available_groups = Group.objects.exclude(members=user).exclude(join_requests__user=user) # Get groups the user is not a member of and the user has not requested to join
     # Get all transactions for the logged-in user, newest first
-    transactions = user.Transaction.objects.filter(
+    transactions = Transaction.objects.filter(
         user=request.user
     ).order_by('-created_at')
     context = {
@@ -226,7 +226,6 @@ def transfer_funds(request, group_id, event_id):
                 user=u,
                 amount=-final_share,
                 created_at=timezone.now(),
-                description=f"Contribution for event '{event.name}'"
             )
 
         # Credit admin with the *full* event spend
@@ -237,7 +236,6 @@ def transfer_funds(request, group_id, event_id):
             user=group.admin,
             amount=event.total_spend,
             created_at=timezone.now(),
-            description=f"Funds received for event '{event.name}'"
         )
 
         # Archive event

@@ -95,16 +95,18 @@
                   {% endif %}
                 {% endif %}
                 {% if request.user == group.admin %}
-                  <form action="{% url 'chipin:transfer_funds' group.id event.id %}"
-                    method="post"
-                    style="display:inline;">
-                    {% csrf_token %}
-                    <button type="submit"
-                      class="btn btn-success"
-                      onclick="return confirm('Transfer funds for this event? This action is irreversible.');">
-                      Transfer Funds
-                    </button>
-                  </form>
+                  {%if event.status != 'Archived'%}
+                    <form action="{% url 'chipin:transfer_funds' group.id event.id %}"
+                      method="post"
+                      style="display:inline;">
+                      {% csrf_token %}
+                      <button type="submit"
+                        class="btn btn-success"
+                        onclick="return confirm('Transfer funds for this event? This action is irreversible.');">
+                        Transfer Funds
+                      </button>
+                    </form>
+                  {% endif %}
                 {% endif %}
                 <!-- Only display the "Delete Event" link if the user is the group admin -->
                 {% if request.user == group.admin %}
