@@ -7,7 +7,8 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.contrib.auth.models import User
-from .models import Group, GroupJoinRequest, Comment, Event, Transaction
+from .models import Group, GroupJoinRequest, Comment, Event
+from users.models import Transaction
 from .forms import GroupCreationForm, CommentForm
 
 
@@ -20,7 +21,7 @@ def home(request):
     user_join_requests = GroupJoinRequest.objects.filter(user=user)  # Get join requests sent by the user
     available_groups = Group.objects.exclude(members=user).exclude(join_requests__user=user) # Get groups the user is not a member of and the user has not requested to join
     # Get all transactions for the logged-in user, newest first
-    transactions = Transaction.objects.filter(
+    transactions = user.Transaction.objects.filter(
         user=request.user
     ).order_by('-created_at')
     context = {
